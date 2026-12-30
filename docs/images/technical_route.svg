@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1180" viewBox="0 0 1500 1180"><title>工厂自主巡检技术路线</title>
+<rect x="0" y="0" width="1500" height="1180" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<rect x="48" y="41" width="8" height="66" rx="0" fill="#08766F" stroke="none" stroke-width="2"/>
+<text x="79" y="69" font-family="Microsoft YaHei" font-weight="700" font-size="40" fill="#152F49" text-anchor="start">工厂自主巡检技术路线</text>
+<text x="80" y="105" font-family="Microsoft YaHei" font-weight="700" font-size="20" fill="#667F91" text-anchor="start">RESEARCH ROADMAP     /     MAPPING     ·     SCHEDULING     ·     NAVIGATION     ·     CONTROL</text>
+<text x="1450" y="78" font-family="Microsoft YaHei" font-weight="700" font-size="29" fill="#08766F" text-anchor="end">FIG.  03</text>
+<polyline points="48,134 1452,134" stroke="#152F49" fill="none" stroke-width="2" stroke-linejoin="round" />
+<rect x="48" y="165" width="1404" height="254" rx="9" fill="#F5F8FA" stroke="none" stroke-width="2"/>
+<text x="80" y="219" font-family="Microsoft YaHei" font-weight="700" font-size="29" fill="#152F49" text-anchor="start">01    环境建图</text>
+<text x="1414" y="219" font-family="Microsoft YaHei" font-weight="400" font-size="22" fill="#425D71" text-anchor="end">未知厂区  /  建图阶段</text>
+<rect x="80" y="263" width="365" height="110" rx="9" fill="#FFFFFF" stroke="#B5C8D5" stroke-width="2"/>
+<text x="262.5" y="318.0" font-family="Microsoft YaHei" font-weight="700" font-size="27" fill="#152F49" text-anchor="middle">多传感器采集</text>
+<text x="262.5" y="351.0" font-family="Microsoft YaHei" font-weight="400" font-size="21" fill="#425D71" text-anchor="middle">三维激光雷达 + IMU</text>
+<rect x="565" y="263" width="365" height="110" rx="9" fill="#EDF5FB" stroke="#215686" stroke-width="2"/>
+<text x="747.5" y="318.0" font-family="Microsoft YaHei" font-weight="700" font-size="27" fill="#215686" text-anchor="middle">FAST-LIO2</text>
+<text x="747.5" y="351.0" font-family="Microsoft YaHei" font-weight="400" font-size="21" fill="#425D71" text-anchor="middle">位姿估计与三维点云配准</text>
+<rect x="1050" y="263" width="365" height="110" rx="9" fill="#EDF5FB" stroke="#215686" stroke-width="2"/>
+<text x="1232.5" y="318.0" font-family="Microsoft YaHei" font-weight="700" font-size="27" fill="#215686" text-anchor="middle">二维占用栅格</text>
+<text x="1232.5" y="351.0" font-family="Microsoft YaHei" font-weight="400" font-size="21" fill="#425D71" text-anchor="middle">高度筛选与射线判空</text>
+<polyline points="445,318 565,318" stroke="#425D71" fill="none" stroke-width="3" stroke-linejoin="round" />
+<polygon points="565,318 551.0,325.0 551.0,311.0" fill="#425D71"/>
+<polyline points="930,318 1050,318" stroke="#425D71" fill="none" stroke-width="3" stroke-linejoin="round" />
+<polygon points="1050,318 1036.0,325.0 1036.0,311.0" fill="#425D71"/>
+<polyline points="1130,373 1130,432 21,432 21,962 80,962" stroke="#98551D" fill="none" stroke-width="3" stroke-linejoin="round" stroke-dasharray="8 7"/>
+<polygon points="80,962 66.0,969.0 66.0,955.0" fill="#98551D"/>
+<text x="735" y="462" font-family="Microsoft YaHei" font-weight="700" font-size="21" fill="#98551D" text-anchor="middle">二维地图用于定位与规划</text>
+<rect x="48" y="474" width="1404" height="254" rx="9" fill="#F5F8FA" stroke="none" stroke-width="2"/>
+<text x="80" y="528" font-family="Microsoft YaHei" font-weight="700" font-size="29" fill="#152F49" text-anchor="start">02    巡检任务调度</text>
+<text x="1414" y="528" font-family="Microsoft YaHei" font-weight="400" font-size="22" fill="#425D71" text-anchor="end">任务点、时间窗与电量约束  /  任务准备阶段</text>
+<rect x="1050" y="570" width="365" height="110" rx="9" fill="#FFF4E5" stroke="#98551D" stroke-width="2"/>
+<text x="1232.5" y="625.0" font-family="Microsoft YaHei" font-weight="700" font-size="27" fill="#98551D" text-anchor="middle">点对通行距离</text>
+<text x="1232.5" y="658.0" font-family="Microsoft YaHei" font-weight="400" font-size="21" fill="#425D71" text-anchor="middle">用 Nav2 路径长度构建矩阵</text>
+<rect x="565" y="570" width="365" height="110" rx="9" fill="#EDF5FB" stroke="#215686" stroke-width="2"/>
+<text x="747.5" y="625.0" font-family="Microsoft YaHei" font-weight="700" font-size="27" fill="#215686" text-anchor="middle">改进遗传算法</text>
+<text x="747.5" y="658.0" font-family="Microsoft YaHei" font-weight="400" font-size="21" fill="#425D71" text-anchor="middle">优化访问顺序与返程余量</text>
+<rect x="80" y="570" width="365" height="110" rx="9" fill="#FFFFFF" stroke="#B5C8D5" stroke-width="2"/>
+<text x="262.5" y="625.0" font-family="Microsoft YaHei" font-weight="700" font-size="27" fill="#152F49" text-anchor="middle">巡检任务节点</text>
+<text x="262.5" y="658.0" font-family="Microsoft YaHei" font-weight="400" font-size="21" fill="#425D71" text-anchor="middle">逐站发送导航目标</text>
+<polyline points="1232,373 1232,448 1434,448 1434,625 1415,625" stroke="#98551D" fill="none" stroke-width="3" stroke-linejoin="round" stroke-dasharray="8 7"/>
+<polygon points="1415,625 1429.0,618.0 1429.0,632.0" fill="#98551D"/>
+<polyline points="1050,625 930,625" stroke="#98551D" fill="none" stroke-width="3" stroke-linejoin="round" stroke-dasharray="8 7"/>
+<polygon points="930,625 944.0,618.0 944.0,632.0" fill="#98551D"/>
+<polyline points="565,625 445,625" stroke="#98551D" fill="none" stroke-width="3" stroke-linejoin="round" stroke-dasharray="8 7"/>
+<polygon points="445,625 459.0,618.0 459.0,632.0" fill="#98551D"/>
+<rect x="48" y="782" width="1404" height="254" rx="9" fill="#F5F8FA" stroke="none" stroke-width="2"/>
+<text x="80" y="836" font-family="Microsoft YaHei" font-weight="700" font-size="29" fill="#152F49" text-anchor="start">03    定位、导航与执行</text>
+<text x="1414" y="836" font-family="Microsoft YaHei" font-weight="400" font-size="22" fill="#425D71" text-anchor="end">实时激光与里程计反馈  /  在线巡检阶段</text>
+<rect x="80" y="877" width="365" height="110" rx="9" fill="#E6F5F1" stroke="#08766F" stroke-width="2"/>
+<text x="262.5" y="932.0" font-family="Microsoft YaHei" font-weight="700" font-size="27" fill="#08766F" text-anchor="middle">AMCL 与 Nav2</text>
+<text x="262.5" y="965.0" font-family="Microsoft YaHei" font-weight="400" font-size="21" fill="#425D71" text-anchor="middle">地图定位与 A* 全局规划</text>
+<rect x="565" y="877" width="365" height="110" rx="9" fill="#E6F5F1" stroke="#08766F" stroke-width="2"/>
+<text x="747.5" y="932.0" font-family="Microsoft YaHei" font-weight="700" font-size="27" fill="#08766F" text-anchor="middle">局部规划与运动控制</text>
+<text x="747.5" y="965.0" font-family="Microsoft YaHei" font-weight="400" font-size="21" fill="#425D71" text-anchor="middle">DWB、预测避障与四足步态</text>
+<rect x="1050" y="877" width="365" height="110" rx="9" fill="#E6F5F1" stroke="#08766F" stroke-width="2"/>
+<text x="1232.5" y="932.0" font-family="Microsoft YaHei" font-weight="700" font-size="27" fill="#08766F" text-anchor="middle">到站巡检与记录</text>
+<text x="1232.5" y="965.0" font-family="Microsoft YaHei" font-weight="400" font-size="21" fill="#425D71" text-anchor="middle">环视、停留、记录执行结果</text>
+<polyline points="262,680 262,740 62,740 62,932 80,932" stroke="#425D71" fill="none" stroke-width="3" stroke-linejoin="round" />
+<polygon points="80,932 66.0,939.0 66.0,925.0" fill="#425D71"/>
+<polyline points="445,932 565,932" stroke="#425D71" fill="none" stroke-width="3" stroke-linejoin="round" />
+<polygon points="565,932 551.0,939.0 551.0,925.0" fill="#425D71"/>
+<polyline points="930,932 1050,932" stroke="#425D71" fill="none" stroke-width="3" stroke-linejoin="round" />
+<polygon points="1050,932 1036.0,939.0 1036.0,925.0" fill="#425D71"/>
+<polyline points="1232,987 1232,1061 750,1061" stroke="#98551D" fill="none" stroke-width="3" stroke-linejoin="round" stroke-dasharray="8 7"/>
+<polygon points="750,1061 764.0,1054.0 764.0,1068.0" fill="#98551D"/>
+<text x="730" y="1070" font-family="Microsoft YaHei" font-weight="700" font-size="23" fill="#98551D" text-anchor="end">全部任务结束后自动返航</text>
+<polyline points="50,1127 117,1127" stroke="#425D71" fill="none" stroke-width="3" stroke-linejoin="round" />
+<polygon points="117,1127 103.0,1134.0 103.0,1120.0" fill="#425D71"/>
+<text x="136" y="1135" font-family="Microsoft YaHei" font-weight="400" font-size="22" fill="#152F49" text-anchor="start">已有功能衔接</text>
+<polyline points="350,1127 417,1127" stroke="#98551D" fill="none" stroke-width="3" stroke-linejoin="round" stroke-dasharray="8 7"/>
+<polygon points="417,1127 403.0,1134.0 403.0,1120.0" fill="#98551D"/>
+<text x="435" y="1135" font-family="Microsoft YaHei" font-weight="400" font-size="22" fill="#98551D" text-anchor="start">计划集成</text>
+<text x="1440" y="1135" font-family="Microsoft YaHei" font-weight="400" font-size="22" fill="#667F91" text-anchor="end">当前巡检使用先验地图与固定点序，调度器独立运行。</text></svg>

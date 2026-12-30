@@ -46,6 +46,16 @@ ros2 lifecycle get /amcl
 ros2 run tf2_ros tf2_echo map base_link
 ~~~
 
+## 完整技术路线
+
+![工厂自主巡检技术路线，从未知环境建图到任务调度、导航、巡检与返航](docs/images/technical_route.png)
+
+**图 3　从环境建图到巡检执行**　[高清 PNG](docs/images/technical_route.png) · [矢量 SVG](docs/images/technical_route.svg)
+
+沿箭头阅读。建图阶段生成的二维栅格可为 AMCL 定位和 Nav2 规划提供地图。计划用 Nav2 计算各站之间的通行距离，交给遗传算法优化访问顺序。任务节点逐站下发目标，机器人沿途避障，到站后环视并记录结果。完成全部站点后，目标是自动返回充电站。
+
+实线表示本仓库已有的功能衔接，虚线表示计划集成的环节。当前公开版本使用先验地图与固定点序，离线调度器只输出建议路线。
+
 ## 仿真与实验结果
 
 ### 四点巡检
