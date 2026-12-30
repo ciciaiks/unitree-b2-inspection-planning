@@ -33,4 +33,13 @@ jobs:
           timeout 120 ros2 topic echo /odom --once
           timeout 60 ros2 topic echo /scan --once --field header
           timeout 60 ros2 topic echo /joint_states --once --field header
+          # With patrol disabled the robot is stationary. Request a fresh laser update.
+          timeout 60 bash -c 'until ros2 lifecycle get /amcl | grep -q "^active "; do sleep 2; done'
+          timeout 45 ros2 topic echo /amcl_pose geometry_msgs/msg/PoseWithCovarianceStamped --once --qos-durability volatile > /tmp/pose.yaml &
+          listener=$!
+          sleep 4
+          timeout 25 ros2 service call /request_nomotion_update std_srvs/srv/Empty '{}'
+          wait "$listener"
+          cat /tmp/pose.yaml
+          grep -q 'frame_id: map' /tmp/pose.yaml
           ! grep -E 'Failed to load plugin|process has died|Traceback' /tmp/b2.log
