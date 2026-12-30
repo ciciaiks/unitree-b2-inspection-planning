@@ -12,14 +12,39 @@ V2 厂区把四个作业区布置在十字路口周围。巡检目标位于设�
 
 ## 系统架构
 
-![巡检与建图两种模式共享步态、仿真和里程计模块](docs/images/system_architecture.png)
+![图 1，环境建图、离线任务调度与在线巡检的系统架构](docs/images/system_architecture.png)
 
-从图的下半部分看起。速度指令经过避障与步态控制，转换成 12 个关节的目标位置。Gazebo 反馈里程计和传感器观测。上半部分展示两种模式如何利用这些反馈。
+**图 1　系统模块与数据流**　[高清 PNG](docs/images/system_architecture.png) · [矢量 SVG](docs/images/system_architecture.svg)
 
-- **巡检模式 walkik** 使用二维雷达和已有地图。任务节点向 Nav2 发送目标，到达后执行环视并记日志。
-- **建图模式 walklio** 使用三维雷达和 IMU。FAST-LIO 估计运动，两个建图节点分别输出二维栅格和三维点云。
+图左侧的两个模块可以独立运行。建图模式用三维激光雷达和 IMU 估计运动，生成二维栅格与三维点云。离线调度器根据时间窗和电量约束计算候选访问顺序。当前 V2 巡检使用随场景提供的 [factory_v2.yaml](src/b2_gazebo/maps/factory_v2.yaml) 和 [waypoints.yaml](src/b2_patrol/config/waypoints.yaml)，不会自动导入这两个模块的输出。
 
-图中指标来自原项目的阶段性仿真。离线调度独立运行，未接入图中的控制回路。
+图右侧展示 V2 默认预测避障模式。Nav2 规划全局路径与局部轨迹，避障节点根据激光观测和运动状态调整速度。Gazebo 的平面运动插件接收底盘速度，步态节点同步计算 12 个关节的位置指令。绿色箭头表示传感器与定位反馈。
+
+## 巡检任务流程
+
+![图 2，持续定位、巡检站点循环、失败重试与结果记录](docs/images/patrol_logic.png)
+
+**图 2　V2 巡检任务与异常处理**　[高清 PNG](docs/images/patrol_logic.png) · [矢量 SVG](docs/images/patrol_logic.svg)
+
+沿中间一列可以跟踪一次巡检。[任务节点](src/b2_patrol/b2_patrol/patrol_node.py)向 Nav2 发送目标，成功到达后按配置环视、停留并记录结果。导航失败或取消时，节点等待后重试。重试次数耗尽就记录失败并继续。完成指定圈数后汇总结果，仿真暂未执行自动返航。
+
+### 仿真中为什么还需要 AMCL？
+
+假设 B2 从十字路口向储罐区行进。里程计提供它相对起点移动了多远、转了多少。巡检目标却写在工厂地图上。**AMCL（自适应蒙特卡洛定位）负责把两者对齐**，让导航系统知道机器人在地图上的位置和朝向。
+
+1. **预测位置。** AMCL 用一组粒子表示可能的位置和朝向，根据里程计的相对运动更新这些假设。
+2. **用扫描校正。** 将二维激光扫描 `/scan` 与已知栅格地图比较。观测到的墙面、设备边缘与地图越吻合，相应假设的权重越高。
+3. **向导航提供位姿。** AMCL 发布 `/amcl_pose` 和 `map → odom` 变换。结合仿真底盘提供的 `odom → base_link`，Nav2 就能求出机器人在地图中的位姿。
+
+[导航启动文件](src/b2_gazebo/launch/sim_nav.launch.py)自动激活地图服务和 AMCL。[定位参数](src/b2_gazebo/config/nav2_params_sim.yaml)把初始平面位姿设为 `(x, y, yaw) = (0, 0, 0)`，与默认出生点一致，因此通常无需在 RViz 手动设置初始位姿。机器人行进时，AMCL 继续按运动阈值更新。单独运行 FAST-LIO 建图时不走这条定位流程。
+
+在已启动巡检的第二个终端中，加载工作区后可用以下命令查看定位状态。第一条应返回 active，第二条显示机身在地图上的位置和朝向，按 Ctrl+C 退出。
+
+~~~bash
+source install/setup.bash
+ros2 lifecycle get /amcl
+ros2 run tf2_ros tf2_echo map base_link
+~~~
 
 ## 仿真与实验结果
 

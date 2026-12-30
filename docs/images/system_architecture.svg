@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1110" viewBox="0 0 1500 1110"><title>Unitree B2 工厂巡检系统架构</title>
+<rect x="0" y="0" width="1500" height="1110" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<rect x="48" y="41" width="8" height="66" rx="0" fill="#08766F" stroke="none" stroke-width="2"/>
+<text x="79" y="69" font-family="Microsoft YaHei" font-weight="700" font-size="40" fill="#152F49" text-anchor="start">Unitree B2 工厂巡检系统架构</text>
+<text x="80" y="105" font-family="Microsoft YaHei" font-weight="700" font-size="20" fill="#667F91" text-anchor="start">SYSTEM ARCHITECTURE     /     ROS 2 HUMBLE     ·     GAZEBO CLASSIC     ·     NAV2</text>
+<text x="1450" y="78" font-family="Microsoft YaHei" font-weight="700" font-size="29" fill="#08766F" text-anchor="end">FIG.  01</text>
+<polyline points="48,134 1452,134" stroke="#152F49" fill="none" stroke-width="2" stroke-linejoin="round" />
+<rect x="48" y="164" width="430" height="500" rx="9" fill="#F5F8FA" stroke="none" stroke-width="2"/>
+<rect x="48" y="688" width="430" height="333" rx="9" fill="#F5F8FA" stroke="none" stroke-width="2"/>
+<rect x="508" y="164" width="944" height="857" rx="9" fill="#FFFFFF" stroke="#B5C8D5" stroke-width="2"/>
+<rect x="74" y="194" width="43" height="38" rx="5" fill="#215686" stroke="none" stroke-width="2"/>
+<text x="95" y="222" font-family="Microsoft YaHei" font-weight="700" font-size="21" fill="#FFFFFF" text-anchor="middle">A</text>
+<text x="134" y="223" font-family="Microsoft YaHei" font-weight="700" font-size="28" fill="#215686" text-anchor="start">环境建图</text>
+<rect x="74" y="717" width="43" height="38" rx="5" fill="#215686" stroke="none" stroke-width="2"/>
+<text x="95" y="745" font-family="Microsoft YaHei" font-weight="700" font-size="21" fill="#FFFFFF" text-anchor="middle">B</text>
+<text x="134" y="746" font-family="Microsoft YaHei" font-weight="700" font-size="28" fill="#215686" text-anchor="start">离线任务调度</text>
+<rect x="543" y="194" width="43" height="38" rx="5" fill="#08766F" stroke="none" stroke-width="2"/>
+<text x="564" y="222" font-family="Microsoft YaHei" font-weight="700" font-size="21" fill="#FFFFFF" text-anchor="middle">C</text>
+<text x="603" y="223" font-family="Microsoft YaHei" font-weight="700" font-size="28" fill="#08766F" text-anchor="start">在线巡检与运动控制</text>
+<text x="1410" y="222" font-family="Microsoft YaHei" font-weight="700" font-size="22" fill="#667F91" text-anchor="end">V2   /   walkik</text>
+<rect x="74" y="257" width="378" height="82" rx="9" fill="#FFFFFF" stroke="#B5C8D5" stroke-width="2"/>
+<text x="263.0" y="298.0" font-family="Microsoft YaHei" font-weight="700" font-size="27" fill="#152F49" text-anchor="middle">三维激光雷达 + IMU</text>
+<text x="263.0" y="331.0" font-family="Microsoft YaHei" font-weight="400" font-size="21" fill="#425D71" text-anchor="middle">walklio  ·  仿真传感器</text>
+<polyline points="263,339 263,384" stroke="#425D71" fill="none" stroke-width="3" stroke-linejoin="round" />
+<polygon points="263,384 256.0,370.0 270.0,370.0" fill="#425D71"/>
+<rect x="74" y="384" width="378" height="92" rx="9" fill="#EDF5FB" stroke="#215686" stroke-width="2"/>
+<text x="263.0" y="430.0" font-family="Microsoft YaHei" font-weight="700" font-size="27" fill="#215686" text-anchor="middle">FAST-LIO2</text>
+<text x="263.0" y="463.0" font-family="Microsoft YaHei" font-weight="400" font-size="21" fill="#425D71" text-anchor="middle">激光惯性里程计与点云配准</text>
+<polyline points="263,476 263,521" stroke="#425D71" fill="none" stroke-width="3" stroke-linejoin="round" />
+<polygon points="263,521 256.0,507.0 270.0,507.0" fill="#425D71"/>
+<rect x="74" y="521" width="378" height="94" rx="9" fill="#FFFFFF" stroke="#B5C8D5" stroke-width="2"/>
+<text x="263.0" y="568.0" font-family="Microsoft YaHei" font-weight="700" font-size="27" fill="#152F49" text-anchor="middle">地图生成与保存</text>
+<text x="263.0" y="601.0" font-family="Microsoft YaHei" font-weight="400" font-size="21" fill="#425D71" text-anchor="middle">二维栅格  /  三维点云</text>
+<rect x="74" y="779" width="378" height="76" rx="9" fill="#FFFFFF" stroke="#B5C8D5" stroke-width="2"/>
+<text x="263.0" y="826.0" font-family="Microsoft YaHei" font-weight="700" font-size="27" fill="#152F49" text-anchor="middle">任务点、时间窗与电量</text>
+<polyline points="263,855 263,896" stroke="#425D71" fill="none" stroke-width="3" stroke-linejoin="round" />
+<polygon points="263,896 256.0,882.0 270.0,882.0" fill="#425D71"/>
+<rect x="74" y="896" width="378" height="93" rx="9" fill="#EDF5FB" stroke="#215686" stroke-width="2"/>
+<text x="263.0" y="942.5" font-family="Microsoft YaHei" font-weight="700" font-size="27" fill="#215686" text-anchor="middle">改进遗传算法</text>
+<text x="263.0" y="975.5" font-family="Microsoft YaHei" font-weight="400" font-size="21" fill="#425D71" text-anchor="middle">输出候选访问顺序与返程余量</text>
+<rect x="550" y="257" width="360" height="90" rx="9" fill="#FFFFFF" stroke="#B5C8D5" stroke-width="2"/>
+<text x="730.0" y="302.0" font-family="Microsoft YaHei" font-weight="700" font-size="27" fill="#152F49" text-anchor="middle">先验栅格地图</text>
+<text x="730.0" y="335.0" font-family="Microsoft YaHei" font-weight="400" font-size="21" fill="#425D71" text-anchor="middle">factory_v2.yaml</text>
+<rect x="1050" y="257" width="360" height="90" rx="9" fill="#FFFFFF" stroke="#B5C8D5" stroke-width="2"/>
+<text x="1230.0" y="302.0" font-family="Microsoft YaHei" font-weight="700" font-size="27" fill="#152F49" text-anchor="middle">巡检任务节点</text>
+<text x="1230.0" y="335.0" font-family="Microsoft YaHei" font-weight="400" font-size="21" fill="#425D71" text-anchor="middle">b2_patrol  ·  固定四点</text>
+<polyline points="730,347 730,413" stroke="#425D71" fill="none" stroke-width="3" stroke-linejoin="round" />
+<polygon points="730,413 723.0,399.0 737.0,399.0" fill="#425D71"/>
+<polyline points="1230,347 1230,413" stroke="#425D71" fill="none" stroke-width="3" stroke-linejoin="round" />
+<polygon points="1230,413 1223.0,399.0 1237.0,399.0" fill="#425D71"/>
+<text x="748" y="388" font-family="Microsoft YaHei" font-weight="400" font-size="20" fill="#425D71" text-anchor="start">/map</text>
+<text x="1248" y="388" font-family="Microsoft YaHei" font-weight="400" font-size="20" fill="#425D71" text-anchor="start">目标位姿</text>
+<rect x="550" y="413" width="360" height="94" rx="9" fill="#E6F5F1" stroke="#08766F" stroke-width="2"/>
+<text x="730.0" y="460.0" font-family="Microsoft YaHei" font-weight="700" font-size="27" fill="#08766F" text-anchor="middle">AMCL 定位</text>
+<text x="730.0" y="493.0" font-family="Microsoft YaHei" font-weight="400" font-size="21" fill="#425D71" text-anchor="middle">粒子滤波  ·  map → odom</text>
+<rect x="1050" y="413" width="360" height="94" rx="9" fill="#EDF5FB" stroke="#215686" stroke-width="2"/>
+<text x="1230.0" y="460.0" font-family="Microsoft YaHei" font-weight="700" font-size="27" fill="#215686" text-anchor="middle">全局路径规划</text>
+<text x="1230.0" y="493.0" font-family="Microsoft YaHei" font-weight="400" font-size="21" fill="#425D71" text-anchor="middle">NavFn  ·  A*</text>
+<polyline points="910,460 1050,460" stroke="#08766F" fill="none" stroke-width="3" stroke-linejoin="round" />
+<polygon points="1050,460 1036.0,467.0 1036.0,453.0" fill="#08766F"/>
+<text x="980" y="444" font-family="Microsoft YaHei" font-weight="700" font-size="21" fill="#08766F" text-anchor="middle">位姿</text>
+<polyline points="1230,507 1230,576" stroke="#425D71" fill="none" stroke-width="3" stroke-linejoin="round" />
+<polygon points="1230,576 1223.0,562.0 1237.0,562.0" fill="#425D71"/>
+<text x="1248" y="549" font-family="Microsoft YaHei" font-weight="400" font-size="20" fill="#425D71" text-anchor="start">全局路径</text>
+<rect x="550" y="576" width="360" height="94" rx="9" fill="#E6F5F1" stroke="#08766F" stroke-width="2"/>
+<text x="730.0" y="623.0" font-family="Microsoft YaHei" font-weight="700" font-size="27" fill="#08766F" text-anchor="middle">传感器与里程计</text>
+<text x="730.0" y="656.0" font-family="Microsoft YaHei" font-weight="400" font-size="21" fill="#425D71" text-anchor="middle">/scan  ·  odom → base_link</text>
+<rect x="1050" y="576" width="360" height="94" rx="9" fill="#EDF5FB" stroke="#215686" stroke-width="2"/>
+<text x="1230.0" y="623.0" font-family="Microsoft YaHei" font-weight="700" font-size="27" fill="#215686" text-anchor="middle">局部轨迹规划</text>
+<text x="1230.0" y="656.0" font-family="Microsoft YaHei" font-weight="400" font-size="21" fill="#425D71" text-anchor="middle">DWB  ·  局部代价地图</text>
+<polyline points="730,576 730,507" stroke="#08766F" fill="none" stroke-width="3" stroke-linejoin="round" />
+<polygon points="730,507 737.0,521.0 723.0,521.0" fill="#08766F"/>
+<polyline points="910,623 1050,623" stroke="#08766F" fill="none" stroke-width="3" stroke-linejoin="round" />
+<polygon points="1050,623 1036.0,630.0 1036.0,616.0" fill="#08766F"/>
+<text x="980" y="606" font-family="Microsoft YaHei" font-weight="700" font-size="21" fill="#08766F" text-anchor="middle">障碍观测</text>
+<polyline points="1230,670 1230,739" stroke="#425D71" fill="none" stroke-width="3" stroke-linejoin="round" />
+<polygon points="1230,739 1223.0,725.0 1237.0,725.0" fill="#425D71"/>
+<text x="1248" y="713" font-family="Microsoft YaHei" font-weight="400" font-size="20" fill="#425D71" text-anchor="start">/cmd_vel</text>
+<rect x="1050" y="739" width="360" height="94" rx="9" fill="#EDF5FB" stroke="#215686" stroke-width="2"/>
+<text x="1230.0" y="786.0" font-family="Microsoft YaHei" font-weight="700" font-size="27" fill="#215686" text-anchor="middle">预测避障与限速</text>
+<text x="1230.0" y="819.0" font-family="Microsoft YaHei" font-weight="400" font-size="21" fill="#425D71" text-anchor="middle">横穿风险评估  ·  轮廓保护</text>
+<polyline points="910,651 954,651 954,786 1050,786" stroke="#08766F" fill="none" stroke-width="3" stroke-linejoin="round" />
+<polygon points="1050,786 1036.0,793.0 1036.0,779.0" fill="#08766F"/>
+<polyline points="1230,833 1230,902" stroke="#425D71" fill="none" stroke-width="3" stroke-linejoin="round" />
+<polygon points="1230,902 1223.0,888.0 1237.0,888.0" fill="#425D71"/>
+<text x="1242" y="876" font-family="Microsoft YaHei" font-weight="400" font-size="20" fill="#425D71" text-anchor="start">/cmd_vel_safe</text>
+<rect x="1050" y="902" width="360" height="94" rx="9" fill="#EDF5FB" stroke="#215686" stroke-width="2"/>
+<text x="1230.0" y="949.0" font-family="Microsoft YaHei" font-weight="700" font-size="27" fill="#215686" text-anchor="middle">步态与逆运动学</text>
+<text x="1230.0" y="982.0" font-family="Microsoft YaHei" font-weight="400" font-size="21" fill="#425D71" text-anchor="middle">Trot  ·  12 关节  ·  100 Hz</text>
+<rect x="550" y="902" width="360" height="94" rx="9" fill="#FFFFFF" stroke="#B5C8D5" stroke-width="2"/>
+<text x="730.0" y="949.0" font-family="Microsoft YaHei" font-weight="700" font-size="27" fill="#152F49" text-anchor="middle">Gazebo 仿真</text>
+<text x="730.0" y="982.0" font-family="Microsoft YaHei" font-weight="400" font-size="21" fill="#425D71" text-anchor="middle">平面运动插件  ·  B2 模型</text>
+<polyline points="1050,949 910,949" stroke="#425D71" fill="none" stroke-width="3" stroke-linejoin="round" />
+<polygon points="910,949 924.0,942.0 924.0,956.0" fill="#425D71"/>
+<text x="980" y="931" font-family="Microsoft YaHei" font-weight="700" font-size="21" fill="#425D71" text-anchor="middle">关节指令</text>
+<polyline points="730,902 730,670" stroke="#08766F" fill="none" stroke-width="3" stroke-linejoin="round" />
+<polygon points="730,670 737.0,684.0 723.0,684.0" fill="#08766F"/>
+<text x="710" y="786" font-family="Microsoft YaHei" font-weight="700" font-size="22" fill="#08766F" text-anchor="end">状态反馈</text>
+<polyline points="1090,833 1090,859 831,859 831,902" stroke="#425D71" fill="none" stroke-width="3" stroke-linejoin="round" />
+<polygon points="831,902 824.0,888.0 838.0,888.0" fill="#425D71"/>
+<text x="933" y="844" font-family="Microsoft YaHei" font-weight="700" font-size="21" fill="#425D71" text-anchor="middle">底盘速度</text>
+<polyline points="48,1061 103,1061" stroke="#08766F" fill="none" stroke-width="3" stroke-linejoin="round" />
+<polygon points="103,1061 89.0,1068.0 89.0,1054.0" fill="#08766F"/>
+<text x="119" y="1069" font-family="Microsoft YaHei" font-weight="700" font-size="22" fill="#08766F" text-anchor="start">感知与定位反馈</text>
+<polyline points="345,1061 400,1061" stroke="#425D71" fill="none" stroke-width="3" stroke-linejoin="round" />
+<polygon points="400,1061 386.0,1068.0 386.0,1054.0" fill="#425D71"/>
+<text x="416" y="1069" font-family="Microsoft YaHei" font-weight="700" font-size="22" fill="#425D71" text-anchor="start">数据与控制指令</text>
+<text x="1450" y="1069" font-family="Microsoft YaHei" font-weight="400" font-size="23" fill="#152F49" text-anchor="end">建图与调度可独立运行，当前未自动接入 V2 巡检。</text></svg>
