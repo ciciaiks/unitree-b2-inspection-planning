@@ -30,15 +30,13 @@ jobs:
           ros2 launch b2_gazebo factory_v2.launch.py gui:=false use_rviz:=false start_patrol:=false > /tmp/b2.log 2>&1 &
           pid=$!
           trap 'kill -INT "$pid" || true; tail -100 /tmp/b2.log' EXIT
-          timeout 120 ros2 topic echo /odom --once
-          timeout 60 ros2 topic echo /scan --once --field header
-          timeout 60 ros2 topic echo /joint_states --once --field header
-          # With patrol disabled the robot is stationary. Request a fresh laser update.
-          timeout 60 bash -c 'until ros2 lifecycle get /amcl | grep -q "^active "; do sleep 2; done'
-          timeout 45 ros2 topic echo /amcl_pose geometry_msgs/msg/PoseWithCovarianceStamped --once --qos-durability volatile > /tmp/pose.yaml &
+          # Listen before AMCL starts so a stationary robot's initial pose is captured.
+          timeout 160 ros2 topic echo /amcl_pose geometry_msgs/msg/PoseWithCovarianceStamped --once --qos-durability volatile > /tmp/pose.yaml &
           listener=$!
-          sleep 4
-          timeout 25 ros2 service call /request_nomotion_update std_srvs/srv/Empty '{}'
+          timeout 120 ros2 topic echo /odom nav_msgs/msg/Odometry --once --qos-reliability best_effort
+          timeout 60 ros2 topic echo /scan sensor_msgs/msg/LaserScan --once --field header --qos-reliability best_effort
+          timeout 60 ros2 topic echo /joint_states sensor_msgs/msg/JointState --once --field header --qos-reliability best_effort
+          timeout 60 bash -c 'until ros2 lifecycle get /amcl | grep -q "^active "; do sleep 2; done'
           wait "$listener"
           cat /tmp/pose.yaml
           grep -q 'frame_id: map' /tmp/pose.yaml
