@@ -1,0 +1,36 @@
+name: ROS 2 Humble
+on:
+  push:
+    paths: ['src/**', 'scripts/**', '.github/workflows/**', 'offline_ga/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simulation:
+    runs-on: ubuntu-22.04
+    container: ros:humble-ros-base-jammy
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build ROS packages and check plugins
+        run: bash scripts/setup.sh
+      - name: Check scheduling, map and motion
+        run: |
+          python3 -m unittest discover -s offline_ga
+          python3 src/b2_gazebo/tools/check_factory_v2.py
+          python3 src/b2_gazebo/test/test_avoidance.py
+          ./build/b2_gazebo/encounter_geometry_test
+      - name: Verify headless simulation
+        run: |
+          source install/setup.bash
+          export GAZEBO_MODEL_DATABASE_URI=""
+          ros2 launch b2_gazebo factory_v2.launch.py gui:=false use_rviz:=false start_patrol:=false > /tmp/b2.log 2>&1 &
+          pid=$!
+          trap 'kill -INT "$pid" || true; tail -100 /tmp/b2.log' EXIT
+          timeout 120 ros2 topic echo /odom --once
+          timeout 60 ros2 topic echo /scan --once --field header
+          timeout 60 ros2 topic echo /joint_states --once --field header
+          ! grep -E 'Failed to load plugin|process has died|Traceback' /tmp/b2.log

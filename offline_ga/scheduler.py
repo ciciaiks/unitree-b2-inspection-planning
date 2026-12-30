@@ -185,7 +185,7 @@ def plot(m, results, histories):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
-    plt.rcParams.update({'font.sans-serif':['Microsoft YaHei','SimHei','DejaVu Sans'],
+    plt.rcParams.update({'font.sans-serif':['Microsoft YaHei','SimHei','Noto Sans CJK JP','Noto Sans CJK SC','DejaVu Sans'],
                         'axes.unicode_minus':False,'axes.spines.top':False,'axes.spines.right':False})
     fig,axes = plt.subplots(2,2,figsize=(15,10),layout='constrained')
     fig.suptitle('B2   /   工厂巡检调度     •     离线仿真     |     箭头仅表示访问顺序',fontsize=17)

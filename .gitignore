@@ -15,3 +15,8 @@ __pycache__/
 .idea/
 *.pem
 *.key
+
+src/FAST_LIO_ROS2/Log/*
+!src/FAST_LIO_ROS2/Log/.gitkeep
+src/FAST_LIO_ROS2/PCD/*
+!src/FAST_LIO_ROS2/PCD/.gitkeep
