@@ -1,0 +1,38 @@
+# ============================================================
+# 步态版模型的 ros2_control 配置
+#
+# 只用一个 ForwardCommandController（位置接口）驱动 12 个腿关节：
+#   trot_ik 节点按 100 Hz 往 /forward_position_controller/commands
+#   发 Float64MultiArray，顺序必须和下面 joints 列表严格一致。
+#
+# 为什么不用 JointTrajectoryController：
+#   位置控制器是"直接设目标位置"，不需要轨迹插值和时间戳单调性，
+#   对正弦步态这种高频小步长指令更合适，也更不容易报时序错误。
+# ============================================================
+controller_manager:
+  ros__parameters:
+    update_rate: 100
+    use_sim_time: true
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    forward_position_controller:
+      type: forward_command_controller/ForwardCommandController
+
+forward_position_controller:
+  ros__parameters:
+    joints:
+      - FL_hip_joint
+      - FL_thigh_joint
+      - FL_calf_joint
+      - FR_hip_joint
+      - FR_thigh_joint
+      - FR_calf_joint
+      - RL_hip_joint
+      - RL_thigh_joint
+      - RL_calf_joint
+      - RR_hip_joint
+      - RR_thigh_joint
+      - RR_calf_joint
+    interface_name: position

@@ -1,0 +1,17 @@
+build/
+install/
+log/
+output/
+__pycache__/
+*.py[cod]
+*.pcd
+*.bag
+*.db3
+*.mcap
+*.log
+.env*
+.venv/
+.vscode/
+.idea/
+*.pem
+*.key

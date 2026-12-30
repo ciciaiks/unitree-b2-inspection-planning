@@ -1,0 +1,49 @@
+/**:
+  ros__parameters:
+    feature_extract_enable: false
+    point_filter_num: 1
+    max_iteration: 4
+    filter_size_surf: 0.25
+    filter_size_map: 0.25
+    cube_side_length: 200.0
+    runtime_pos_log_enable: false
+    map_file_path: "./b2_factory_lio.pcd"
+
+    common:
+      lid_topic: "/b2/lio/points"
+      imu_topic: "/b2/lio/imu"
+      time_sync_en: false
+      time_offset_lidar_to_imu: 0.0
+
+    preprocess:
+      lidar_type: 2                # 2 = velodyne 风格 PointCloud2（x y z intensity time ring）
+      scan_line: 16
+      scan_rate: 10
+      timestamp_unit: 2            # 2 = 微秒
+      blind: 0.3
+
+    mapping:
+      acc_cov: 0.1
+      gyr_cov: 0.1
+      b_acc_cov: 0.0001
+      b_gyr_cov: 0.0001
+      fov_degree: 360.0
+      det_range: 60.0
+      extrinsic_est_en: false
+      # 雷达在 IMU（base_link）坐标系下的位置：lidar_link 的安装偏移
+      extrinsic_T: [0.34218, 0.0, 0.17851]
+      extrinsic_R: [1.0, 0.0, 0.0,
+                    0.0, 1.0, 0.0,
+                    0.0, 0.0, 1.0]
+
+    publish:
+      path_en: true
+      effect_map_en: false
+      map_en: false
+      scan_publish_en: true
+      dense_publish_en: true
+      scan_bodyframe_pub_en: true
+
+    pcd_save:
+      pcd_save_en: false
+      interval: -1

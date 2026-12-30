@@ -1,0 +1,326 @@
+<?xml version="1.0"?>
+<!--
+  B2 仿真模型 · 最终建图版 walklio（16 线 3D 雷达 + 200 Hz IMU + trot_ik 步态）
+
+  相对固定关节的刚性底盘版：
+    - 12 个腿关节由 fixed 改回 revolute，交给 gazebo_ros2_control 做位置控制；
+    - 腿的碰撞体去掉（只保留视觉），避免摆动时和地面打架；
+    - 全部连杆 gravity=false，模型靠 planar_move 维持位姿。
+
+  用途：让 Gazebo 里的 B2"看起来在跑"，底盘运动仍是运动学的（planar_move），
+  所以导航、巡检、避障逻辑完全不变。
+
+  注意：这是视觉步态，足端不产生推进力。真正的物理步态需要力矩控制 + 状态估计。
+
+  启动：ros2 launch b2_gazebo sim_lio.launch.py
+-->
+<robot name="b2" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- sim.launch 会统一传 physics 参数；步态版固定用 dynamic，这里只是占位 -->
+  <xacro:arg name="physics" default="dynamic"/>
+
+  <xacro:arg name="use_meshes" default="false"/>
+  <xacro:property name="mesh_dir" value="file://$(find b2_description)/meshes"/>
+  <xacro:property name="body_mass" value="42.0"/>
+  <xacro:property name="stand_thigh" value="0.9"/>
+  <xacro:property name="stand_calf" value="-1.8"/>
+
+  <!-- ================= 机身 ================= -->
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="${body_mass}"/>
+      <inertia ixx="1.2" ixy="0.0" ixz="0.0" iyy="2.6" iyz="0.0" izz="3.2"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <xacro:if value="$(arg use_meshes)"><geometry><mesh filename="${mesh_dir}/base_link.dae"/></geometry></xacro:if>
+        <xacro:unless value="$(arg use_meshes)">
+          <geometry><box size="0.74 0.28 0.22"/></geometry>
+        </xacro:unless>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.55 0.36 0.22"/></geometry>
+    </collision>
+  </link>
+
+  <!-- ================= 激光雷达 ================= -->
+  <link name="lidar_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.1"/>
+      <inertia ixx="1e-4" ixy="0" ixz="0" iyy="1e-4" iyz="0" izz="1e-4"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0.02" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.05" length="0.07"/></geometry>
+      <material name="lidar_blue"><color rgba="0.05 0.2 0.8 1.0"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.02" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.05" length="0.07"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="joint_lidar" type="fixed">
+    <origin xyz="0.34218 0 0.17851" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="lidar_link"/>
+  </joint>
+
+  <!-- ================= 腿部宏（revolute） ================= -->
+  <xacro:macro name="b2_leg" params="prefix hip_x hip_y thigh_y">
+    <!-- 髋（横滚） -->
+    <link name="${prefix}_hip">
+      <inertial>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <mass value="2.5"/>
+        <inertia ixx="0.01" ixy="0" ixz="0" iyy="0.01" iyz="0" izz="0.01"/>
+      </inertial>
+      <visual>
+        <xacro:if value="$(arg use_meshes)"><geometry><mesh filename="${mesh_dir}/${prefix}_hip.dae"/></geometry></xacro:if>
+        <xacro:unless value="$(arg use_meshes)">
+          <origin xyz="0 ${thigh_y/2} 0"/><geometry><box size="0.10 0.126 0.10"/></geometry>
+        </xacro:unless>
+      </visual>
+    </link>
+    <joint name="${prefix}_hip_joint" type="revolute">
+      <origin xyz="${hip_x} ${hip_y} 0" rpy="0 0 0"/>
+      <parent link="base_link"/>
+      <child link="${prefix}_hip"/>
+      <axis xyz="1 0 0"/>
+      <limit lower="-0.80" upper="0.80" effort="200" velocity="20"/>
+    </joint>
+
+    <!-- 大腿 -->
+    <link name="${prefix}_thigh">
+      <inertial>
+        <origin xyz="0 0 -0.15" rpy="0 0 0"/>
+        <mass value="4.5"/>
+        <inertia ixx="0.06" ixy="0" ixz="0" iyy="0.06" iyz="0" izz="0.01"/>
+      </inertial>
+      <visual>
+        <xacro:if value="$(arg use_meshes)"><geometry><mesh filename="${mesh_dir}/${prefix}_thigh.dae"/></geometry></xacro:if>
+        <xacro:unless value="$(arg use_meshes)">
+          <origin xyz="0 0 -0.175"/><geometry><box size="0.086 0.075 0.35"/></geometry>
+        </xacro:unless>
+      </visual>
+    </link>
+    <joint name="${prefix}_thigh_joint" type="revolute">
+      <origin xyz="0 ${thigh_y} 0" rpy="0 0 0"/>
+      <parent link="${prefix}_hip"/>
+      <child link="${prefix}_thigh"/>
+      <axis xyz="0 1 0"/>
+      <limit lower="-0.90" upper="4.60" effort="200" velocity="20"/>
+    </joint>
+
+    <!-- 小腿 -->
+    <link name="${prefix}_calf">
+      <inertial>
+        <origin xyz="0 0 -0.17" rpy="0 0 0"/>
+        <mass value="0.9"/>
+        <inertia ixx="0.03" ixy="0" ixz="0" iyy="0.03" iyz="0" izz="0.005"/>
+      </inertial>
+      <visual>
+        <xacro:if value="$(arg use_meshes)"><geometry><mesh filename="${mesh_dir}/${prefix}_calf.dae"/></geometry></xacro:if>
+        <xacro:unless value="$(arg use_meshes)">
+          <origin xyz="0 0 -0.175"/><geometry><box size="0.046 0.046 0.35"/></geometry>
+        </xacro:unless>
+      </visual>
+    </link>
+    <joint name="${prefix}_calf_joint" type="revolute">
+      <origin xyz="0 0 -0.35" rpy="0 0 0"/>
+      <parent link="${prefix}_thigh"/>
+      <child link="${prefix}_calf"/>
+      <axis xyz="0 1 0"/>
+      <limit lower="-2.80" upper="-0.45" effort="320" velocity="20"/>
+    </joint>
+
+    <!-- 足端（只做视觉，不加碰撞） -->
+    <link name="${prefix}_foot">
+      <inertial>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <mass value="0.1"/>
+        <inertia ixx="1e-4" ixy="0" ixz="0" iyy="1e-4" iyz="0" izz="1e-4"/>
+      </inertial>
+      <visual>
+        <origin xyz="0 0 -0.02" rpy="0 0 0"/>
+        <geometry><sphere radius="0.045"/></geometry>
+        <material name="foot_black"><color rgba="0.05 0.05 0.05 1.0"/></material>
+      </visual>
+    </link>
+    <joint name="${prefix}_foot_joint" type="fixed">
+      <origin xyz="0 0 -0.35" rpy="0 0 0"/>
+      <parent link="${prefix}_calf"/>
+      <child link="${prefix}_foot"/>
+    </joint>
+
+    <!-- 摆动时不和地面打架：全部关重力 -->
+    <gazebo reference="${prefix}_hip"><gravity>false</gravity></gazebo>
+    <gazebo reference="${prefix}_thigh"><gravity>false</gravity></gazebo>
+    <gazebo reference="${prefix}_calf"><gravity>false</gravity></gazebo>
+    <gazebo reference="${prefix}_foot"><gravity>false</gravity></gazebo>
+  </xacro:macro>
+
+  <xacro:b2_leg prefix="FL" hip_x="0.3285"  hip_y="0.072"  thigh_y="0.11973"/>
+  <xacro:b2_leg prefix="FR" hip_x="0.3285"  hip_y="-0.072" thigh_y="-0.11973"/>
+  <xacro:b2_leg prefix="RL" hip_x="-0.3285" hip_y="0.072"  thigh_y="0.11973"/>
+  <xacro:b2_leg prefix="RR" hip_x="-0.3285" hip_y="-0.072" thigh_y="-0.11973"/>
+
+  <!-- ================= ros2_control 硬件接口 ================= -->
+  <ros2_control name="GazeboSystem" type="system">
+    <hardware>
+      <plugin>gazebo_ros2_control/GazeboSystem</plugin>
+    </hardware>
+    <xacro:macro name="leg_interfaces" params="prefix">
+      <joint name="${prefix}_hip_joint">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+      </joint>
+      <joint name="${prefix}_thigh_joint">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+      </joint>
+      <joint name="${prefix}_calf_joint">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+      </joint>
+    </xacro:macro>
+    <xacro:leg_interfaces prefix="FL"/>
+    <xacro:leg_interfaces prefix="FR"/>
+    <xacro:leg_interfaces prefix="RL"/>
+    <xacro:leg_interfaces prefix="RR"/>
+  </ros2_control>
+
+  <!-- ================= Gazebo 设置 ================= -->
+  <gazebo>
+    <self_collide>false</self_collide>
+  </gazebo>
+
+  <gazebo reference="base_link">
+    <gravity>false</gravity>
+  </gazebo>
+
+  <!-- 底盘运动（与刚性版一致） -->
+  <gazebo>
+    <plugin name="planar_move" filename="libgazebo_ros_planar_move.so">
+      <ros>
+        <namespace>/</namespace>
+        <remapping>cmd_vel:=cmd_vel_safe</remapping>
+        <remapping>odom:=odom</remapping>
+      </ros>
+      <update_rate>200.0</update_rate>
+      <odometry_rate>200.0</odometry_rate>
+      <publish_odom>true</publish_odom>
+      <publish_odom_tf>true</publish_odom_tf>
+      <publish_wheel_tf>false</publish_wheel_tf>
+      <odometry_frame>odom</odometry_frame>
+      <robot_base_frame>base_link</robot_base_frame>
+    </plugin>
+  </gazebo>
+
+  <!-- 姿态稳定器：只把 roll/pitch 摆正（position-only），不做任何 sway。
+       planar_move 每帧都在设角速度（控偏航），所以用 kinematic_level 位姿补丁。 -->
+  <gazebo>
+    <plugin name="planar_stabilizer" filename="libb2_planar_stabilizer.so">
+      <target_height>0.505</target_height>
+      <height_gain>10.0</height_gain>
+      <yaw_damping>0.0</yaw_damping>
+      <linear_damping>0.0</linear_damping>
+      <level_gain>8.0</level_gain>
+      <level_damping>3.0</level_damping>
+      <settle_time>2.0</settle_time>
+      <hold_height>true</hold_height>
+      <publish_odom>false</publish_odom>
+      <kinematic_level>true</kinematic_level>
+      <sway_gain>0.0</sway_gain>
+      <bob_clear>0.0</bob_clear>
+      <odom_frame>odom</odom_frame>
+      <base_frame>base_link</base_frame>
+      <publish_rate>50.0</publish_rate>
+    </plugin>
+  </gazebo>
+  <gazebo>
+    <plugin name="gazebo_ros2_control" filename="libgazebo_ros2_control.so">
+      <parameters>$(find b2_gazebo)/config/ros2_control_walk.yaml</parameters>
+    </plugin>
+  </gazebo>
+
+  <!-- 3D 雷达（16 线，10 Hz，PointCloud2，给 FAST-LIO2 用） -->
+  <gazebo reference="lidar_link">
+    <sensor name="b2_lidar3d" type="ray">
+      <always_on>true</always_on>
+      <visualize>false</visualize>
+      <update_rate>10.0</update_rate>
+      <pose>0 0 0.02 0 0 0</pose>
+      <ray>
+        <scan>
+          <horizontal>
+            <samples>360</samples>
+            <resolution>1.0</resolution>
+            <min_angle>-3.14159</min_angle>
+            <max_angle>3.14159</max_angle>
+          </horizontal>
+          <vertical>
+            <samples>16</samples>
+            <resolution>1.0</resolution>
+            <min_angle>-0.2618</min_angle>
+            <max_angle>0.2618</max_angle>
+          </vertical>
+        </scan>
+        <range>
+          <min>0.30</min>
+          <max>40.0</max>
+          <resolution>0.01</resolution>
+        </range>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.02</stddev>
+        </noise>
+      </ray>
+      <plugin name="b2_lidar3d_plugin" filename="libgazebo_ros_ray_sensor.so">
+        <ros>
+          <namespace>/</namespace>
+          <remapping>~/out:=/b2/lio/points_raw</remapping>
+        </ros>
+        <output_type>sensor_msgs/PointCloud2</output_type>
+        <frame_name>lidar_link</frame_name>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <!-- IMU（挂在 base_link 原点，200 Hz） -->
+  <link name="imu_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.05"/>
+      <inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/>
+    </inertial>
+  </link>
+  <joint name="imu_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+  </joint>
+  <gazebo reference="imu_link">
+    <sensor name="b2_imu" type="imu">
+      <always_on>true</always_on>
+      <visualize>false</visualize>
+      <update_rate>200.0</update_rate>
+      <plugin name="b2_imu_plugin" filename="libgazebo_ros_imu_sensor.so">
+        <ros>
+          <namespace>/</namespace>
+          <remapping>~/out:=/b2/lio/imu_raw</remapping>
+        </ros>
+        <initial_orientation_as_reference>false</initial_orientation_as_reference>
+        <frame_name>imu_link</frame_name>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+</robot>

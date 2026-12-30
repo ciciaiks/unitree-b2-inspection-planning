@@ -1,0 +1,20 @@
+{
+  "start": [0, 0],
+  "charger": [0, -6],
+  "battery_pct": 80,
+  "reserve_pct": 20,
+  "return_factor": 1.25,
+  "move_pct_per_m": 0.25,
+  "idle_pct_per_s": 0.03,
+  "speed_mps": 0.6,
+  "max_distance_m": 180,
+  "max_time_s": 480,
+  "hard_deadlines": false,
+  "weights": [0.4, 0.3, 0.3],
+  "delay_reference_s": 300,
+  "population": 100,
+  "generations": 200,
+  "crossover": 0.8,
+  "mutation": 0.1,
+  "seed": 42
+}
