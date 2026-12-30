@@ -109,20 +109,40 @@ ros2 run b2_gazebo encounter_report.py "$HOME"/b2_trials/predict/*.csv
 
 ## 5. 自动巡游与 FAST-LIO 建图
 
-停止巡检后，在第一个终端中运行下列命令。此处明确指定输出目录，方便定位结果。
+已有的 V2 成果见[建图目录](mapping-v2/)。直接启动 `sim_lio.launch.py` 默认使用旧版 `factory.world`。要复现 V2 实验，请先停止巡检，在已加载工作区的终端执行以下命令。脚本在新目录中生成临时场景和启动文件，保留原安装文件和已有地图。
 
 ~~~bash
 mkdir -p "$HOME/b2_maps"
-ros2 launch b2_gazebo sim_lio.launch.py map_dir:="$HOME/b2_maps"
+cd "$(mktemp -d "$HOME/b2_maps/v2.XXXXXX")" || exit 1
+python3 - <<'PY'
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from ament_index_python.packages import get_package_share_directory
+d=Path(get_package_share_directory('b2_gazebo'))
+root=ET.parse(d/'worlds/factory_v2.world')
+w=root.find('world')
+for m in w.findall('model'):
+ if m.get('name').startswith('dyn_'):w.remove(m)
+print('models',len(w.findall('model')))
+root.write('clear.world',encoding='utf8',xml_declaration=True)
+s=(d/'launch/sim_lio.launch.py').read_text()
+s=s.replace("'gui': LaunchConfiguration('gui'),","'world': str(os.path.join(os.getcwd(),'clear.world')), 'gui': LaunchConfiguration('gui'),")
+assert "'world':" in s
+Path('v2.launch.py').write_text(s)
+PY
+pwd
+ros2 launch "$PWD/v2.launch.py" map_dir:="$PWD" gui:=false use_rviz:=false
 ~~~
 
-仿真、传感器适配、FAST-LIO 和巡游节点依次启动。等 RViz 中的点云覆盖目标区域后，保持仿真运行，在第二个已加载环境的终端保存结果。
+记录 `pwd` 输出的目录。去掉最后两个参数可打开 Gazebo 和 RViz。建图输出不会自动替换 V2 巡检的 `factory_v2.yaml`。
+
+仿真、传感器适配、FAST-LIO 和巡游节点依次启动。等第一个终端出现“巡游结束”后，保持仿真运行，在第二个已加载环境的终端保存结果。
 
 ~~~bash
 ros2 topic echo /cloud_registered --once --field header
 ros2 service call /save_lio_map std_srvs/srv/Trigger '{}'
 ros2 service call /save_lio_pcd std_srvs/srv/Trigger '{}'
-ls -lh "$HOME/b2_maps"
+ls -lh "$HOME"/b2_maps/v2.*/factory_map_lio*
 ~~~
 
 检查两次服务响应是否成功。预期生成 `factory_map_lio.pgm`、`factory_map_lio.yaml` 和 `factory_map_lio_3d.pcd`。使用新的输出目录可以保留上次地图。此模式使用仿真雷达及 IMU，仓库中的 Livox 包只生成消息接口。

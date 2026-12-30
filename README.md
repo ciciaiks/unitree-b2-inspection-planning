@@ -54,11 +54,32 @@ ros2 run tf2_ros tf2_echo map base_link
 
 蓝线是仿真里程计每 0.5 秒采样得到的轨迹。机器人从中央出发，依次前往 A 酸罐区、B 变电站、C 制氧站和 D 泵房。橙色表示临时障碍，紫色虚线表示移动障碍的往返范围。使用 `scenario:=full` 运行同一类场景，移动障碍的相遇时间会影响具体路线。
 
-### 三维建图
+### V2 三维建图与二维投影
 
-![FAST-LIO 仿真巡游累计点云，可辨识厂区围墙、储罐与高耸构筑物](docs/images/lio_map_3d.png)
+在 V2 静态场景中，B2 沿南北和东西主干道完成六航点巡游。建图前移除了行人、叉车和临时托盘，避免把临时障碍写入静态地图。
 
-沿巡游路线将多帧点云对齐并累积，可以从俯视角度辨认围墙、道路两侧的设备和高耸构筑物。教程提供保存栅格与 PCD 的命令，仓库只展示预览图。
+![V2 厂区三维点云，按离地高度着色](docs/mapping-v2/V2_3D.png)
+
+**三维点云。** FAST-LIO2 融合 16 线激光雷达与 IMU 数据。累计 5,253 帧扫描，经 0.10 m 体素降采样后保留 409,482 个点。图中可以辨认储罐、架空管廊和外围围墙。
+
+![V2 厂区二维占用栅格，深蓝为占用、白色为空闲、灰蓝为未知](docs/mapping-v2/V2_2D.png)
+
+**二维投影。** 同一次巡游中，建图节点处理了 1,969 帧点云，取离地 0.25–1.50 m 的高度带，生成 612 × 451 的栅格地图，每格 0.10 m。灰蓝色区域占 24.0%，表示尚未判明是否可通行。
+
+### 实际巡检用哪张地图？
+
+![左侧为默认导航地图，右侧为本次 FAST-LIO 投影，标出了起点与四个巡检点](docs/mapping-v2/V2_Check.png)
+
+| 地图 | 生成方式 | 当前用途 |
+| --- | --- | --- |
+| 左图 · [factory_v2.yaml](src/b2_gazebo/maps/factory_v2.yaml) | [场景生成脚本](src/b2_gazebo/tools/gen_factory_v2.py)将固定设施的碰撞几何栅格化，每格 0.05 m | [V2 巡检入口](src/b2_gazebo/launch/factory_v2.launch.py)默认加载，供 AMCL 定位和 Nav2 全局规划使用 |
+| 右图 · [factory_map_lio.yaml](docs/mapping-v2/factory_map_lio.yaml) | 基于巡游时的激光观测和 FAST-LIO2 位姿投影，每格 0.10 m | 验证建图效果，尚未用它完成 Nav2 四点巡检 |
+
+左图没有参与右图的生成或补全。把占用和未知区域都视为不可通行，按约 0.73 m 的净空阈值筛选后，右图中四个目标均与起点连通。这项栅格检查不能代替实际巡检。
+
+[离线查看器](docs/mapping-v2/V2_Viewer.html) · [实验记录与完整文件](docs/mapping-v2/) · [三维 PCD](docs/mapping-v2/factory_map_lio_3d.pcd) · [二维 PGM](docs/mapping-v2/factory_map_lio.pgm) · [地图 YAML](docs/mapping-v2/factory_map_lio.yaml)
+
+下载 HTML 后用浏览器打开，可旋转点云、隐藏地面或切换到正俯视。使用二维地图时请将 PGM 和 YAML 放在同一目录。
 
 ### 遗传算法调度
 
@@ -127,7 +148,7 @@ ros2 launch b2_gazebo factory_v2.launch.py scenario:=encounter avoidance:=predic
 ### 其他入口与验证
 
 - 单独调试步态可运行 `ros2 launch b2_gazebo sim_walkik.launch.py`，通过 `/cmd_vel` 输入速度。
-- 完整构建后运行 `ros2 launch b2_gazebo sim_lio.launch.py` 即可启动建图。常规巡检使用随仓库提供的仿真地图。
+- 完整构建后运行 `ros2 launch b2_gazebo sim_lio.launch.py` 默认启动旧版场景建图。复现 V2 结果请参阅[使用教程第 5 节](docs/USAGE.md)。
 - 以下检查无需启动 Gazebo。Python 部分依赖 NumPy、SciPy 和 PyYAML。
 
 ~~~bash
@@ -141,4 +162,4 @@ g++ -std=c++17 src/b2_gazebo/test/encounter_geometry_test.cpp -o /tmp/b2_geometr
 
 仿真插件约束机身高度、横滚和俯仰，适合研究巡检流程、步态轨迹与平面避障。它不能验证实机动态平衡或安全制动性能。调度器的电量参数也需按实际设备标定。
 
-仓库包含运行所需的模型网格、建图源码、仿真插件及示例输入。实机驱动、采集点云、日志和个人工作区文件未打包。
+仓库包含运行所需的模型网格、建图源码、仿真插件及示例输入。本次 V2 仿真点云已随实验记录提供。实机驱动、运行日志和个人工作区文件未打包。
